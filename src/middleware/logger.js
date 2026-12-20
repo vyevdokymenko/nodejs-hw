@@ -1,11 +1,8 @@
-import pino from 'pino-http';
+import pino from 'pino';
+import pinoHttp from 'pino-http';
 
-export const logger = pino({
+export const appLogger = pino({
   level: 'info',
-  customSuccessMessage: (req, res, responseTime) =>
-    `${req.method} ${req.url} ${res.statusCode} - ${responseTime}ms`,
-  customErrorMessage: (req, res, err, responseTime) =>
-    `${req.method} ${req.url} ${res.statusCode} - ${responseTime}ms - ${err.message}`,
   transport: {
     target: 'pino-pretty',
     options: {
@@ -15,4 +12,12 @@ export const logger = pino({
       hideObject: true,
     },
   },
+});
+
+export const logger = pinoHttp({
+  logger: appLogger,
+  customSuccessMessage: (req, res, responseTime) =>
+    `${req.method} ${req.url} ${res.statusCode} - ${responseTime}ms`,
+  customErrorMessage: (req, res, err, responseTime) =>
+    `${req.method} ${req.url} ${res.statusCode} - ${responseTime}ms - ${err.message}`,
 });
